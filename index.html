@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Tebak Nama Hewan</title>
+
+<style>
+/* ===== BODY & BACKGROUND ===== */
+body {
+  margin:0;
+  font-family:"Poppins", sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background: linear-gradient(135deg, #ffe0f0, #ffb6d2, #ffc1e3);
+  background-size: 400% 400%;
+  animation: bgMove 20s linear infinite alternate;
+  position: relative;
+}
+@keyframes bgMove {
+  0% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+  100% { background-position:0% 50%; }
+}
+
+/* ===== HIASAN BERGERAK ===== */
+#decorations {
+  position: absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  pointer-events:none;
+  z-index:1;
+}
+.hiasan {
+  position: absolute;
+  font-size: 24px;
+  opacity: 0.7;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes fall {
+  0% { transform: translateY(-50px) translateX(0); }
+  100% { transform: translateY(110vh) translateX(50px); }
+}
+
+/* ===== SPLASH SCREEN ===== */
+.splash-screen{
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background: linear-gradient(120deg, #ff9a9e, #fad0c4, #fad0c4, #ffecd2);
+  overflow:hidden;
+  text-align:center;
+  padding:20px;
+  z-index:10;
+  transition: opacity 0.8s ease-in-out;
+}
+.splash-screen.hide{ opacity:0; pointer-events:none; }
+
+.welcome-emoji{
+  font-size:80px;
+  margin-bottom:20px;
+  animation: bounce 2s infinite;
+}
+@keyframes bounce{
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.splash-screen h1{
+  font-size:36px;
+  color:#880e4f;
+  margin-bottom:15px;
+}
+.splash-screen p{
+  font-size:18px;
+  color:#5a0033;
+  margin-bottom:30px;
+}
+
+.splash-screen button{
+  padding:16px 36px;
+  font-size:18px;
+  border:none;
+  border-radius:30px;
+  background: linear-gradient(135deg,#ff6a88,#ff99ac);
+  color:white;
+  cursor:pointer;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  transition:0.3s;
+}
+.splash-screen button:hover{
+  transform: scale(1.05) rotate(-2deg);
+}
+
+/* ===== GAME CONTAINER ===== */
+.container{
+  width:90%;
+  max-width:450px;
+  padding:40px 45px;
+  background: rgba(255,255,255,0.85);
+  border-radius:15px;
+  display:none;
+  text-align:center;
+  z-index: 10;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+  flex-direction:column;
+}
+
+.game-title{
+  font-size:26px;
+  margin-bottom:10px;
+  padding:10px 15px;
+  border-radius:12px;
+  background:#ffc1e3;
+  color:#880e4f;
+  border:2px solid black;
+  display:inline-block;
+}
+
+#question-number{
+  font-size:18px;
+  font-weight:bold;
+  color:#880e4f;
+  margin-bottom:15px;
+}
+
+/* EMOJI BERGERAK */
+.emoji-box{
+  width:120px;
+  height:120px;
+  margin:0 auto 18px;
+  background: radial-gradient(circle at top left, #fff0f5, #ffc1e3);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:50px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  border:3px solid #ff69b4;
+  animation: walk 4s linear infinite alternate;
+}
+@keyframes walk{
+  0% { transform: translateX(-30px); }
+  50% { transform: translateX(30px); }
+  100% { transform: translateX(-30px); }
+}
+
+/* INPUT & BUTTON */
+input{
+  width:100%;
+  padding:14px;
+  border-radius:30px;
+  border:none;
+  background:#ffe4f2;
+  font-size:17px;
+}
+button.game-btn{
+  width:100%;
+  margin-top:12px;
+  padding:14px;
+  border:none;
+  border-radius:30px;
+  background: #ff4081;
+  color:white;
+  font-size:17px;
+  cursor:pointer;
+  transition:0.3s;
+}
+button.game-btn:hover{transform: scale(1.08);}
+
+.result{
+  margin-top:15px;
+  font-size:18px;
+  font-weight:bold;
+  padding:12px;
+  border-radius:20px;
+}
+.result.correct{color:#4caf50; background:#e0f8e0;}
+.result.wrong{color:#f44336; background:#fde0e0;}
+
+#timer{
+  margin-top:10px;
+  font-size:16px;
+  font-weight:bold;
+  color:#d81b60;
+}
+#timer.urgent{color:#ff1744;}
+
+#score{
+  margin-top:10px;
+  font-size:18px;
+  font-weight:bold;
+  color:#880e4f;
+}
+
+#restart-btn{
+  margin-top:15px;
+  padding:12px 25px;
+  font-size:16px;
+  border:none;
+  border-radius:20px;
+  background:#ff69b4;
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HIASAN -->
+<div id="decorations"></div>
+
+<!-- SPLASH SCREEN -->
+<div id="splash-screen" class="splash-screen">
+  <div class="welcome-emoji">🐾</div>
+  <h1>Selamat Datang di Game Tebak Hewan!</h1>
+  <p>Ayo tebak nama hewan dari emoji lucu! 🐶🐱🐰🐼</p>
+  <button id="start-btn">Mulai Petualangan 🐾</button>
+</div>
+
+<!-- GAME -->
+<div id="game-container" class="container">
+  <h1 class="game-title">Tebak Nama Hewan 🐾</h1>
+  <div id="question-number">Soal 1 dari 10</div>
+  <div id="emoji" class="emoji-box">🐱</div>
+
+  <input type="text" id="answer" placeholder="Tulis jawabanmu..." />
+  <button class="game-btn" onclick="checkAnswer()">Cek Jawaban</button>
+
+  <div id="result" class="result"></div>
+  <div id="timer">Waktu: 15 detik</div>
+  <div id="score">Skor: 0</div>
+
+  <button id="restart-btn" style="display:none;" onclick="restartGame()">Main Lagi</button>
+</div>
+
+<script>
+// DEKORASI
+const decorationContainer = document.getElementById('decorations');
+for(let i=0;i<20;i++){
+  const deco = document.createElement('div');
+  deco.className = 'hiasan';
+  deco.style.left = Math.random()*100 + 'vw';
+  deco.style.fontSize = (Math.random()*24 + 16)+'px';
+  deco.style.animationDuration = (5+Math.random()*10)+'s';
+  deco.textContent = ['⭐','💖','🌸','🎀'][Math.floor(Math.random()*4)];
+  decorationContainer.appendChild(deco);
+}
+
+// DATA HEWAN
+const animals = [
+  {emoji:"🐱", name:"kucing"},
+  {emoji:"🐶", name:"anjing"},
+  {emoji:"🐰", name:"kelinci"},
+  {emoji:"🐼", name:"panda"},
+  {emoji:"🐮", name:"sapi"},
+  {emoji:"🐵", name:"monyet"},
+  {emoji:"🐤", name:"ayam"},
+  {emoji:"🐯", name:"harimau"},
+  {emoji:"🐸", name:"katak"},
+  {emoji:"🐷", name:"babi"}
+];
+
+let shuffledAnimals = [];
+let currentAnimal = null;
+let timeLeft = 15;
+let timerInterval;
+let score = 0; 
+let questionCount = 0; 
+let correctCount = 0;
+let wrongCount = 0;
+
+// START GAME
+document.getElementById("start-btn").onclick = () => {
+  document.getElementById("splash-screen").classList.add("hide");
+  setTimeout(()=>{
+    document.getElementById("splash-screen").style.display="none";
+    document.getElementById("game-container").style.display="flex";
+    startNextQuestion();
+  },800);
+};
+
+function startNextQuestion(){
+  if(questionCount === 0){
+    shuffledAnimals = [...animals].sort(() => Math.random() - 0.5);
+  }
+  if(questionCount >= 10){
+    endGame(); 
+    return;
+  }
+  currentAnimal = shuffledAnimals[questionCount];
+  questionCount++;
+
+  document.getElementById("question-number").textContent = `Soal ${questionCount} dari 10`;
+
+  document.getElementById("emoji").textContent = currentAnimal.emoji;
+  document.getElementById("answer").value = "";
+
+  document.getElementById("result").textContent = "";
+  timeLeft = 15;
+  startTimer();
+}
+
+function checkAnswer(){
+  const user = document.getElementById("answer").value.toLowerCase().trim();
+  const res = document.getElementById("result");
+
+  clearInterval(timerInterval);
+
+  if(user === currentAnimal.name){
+    res.textContent = "Horee!! Jawaban anda benar 🎉";
+    res.className = "result correct";
+    score += 5;
+    correctCount++;
+  } else {
+    res.textContent = "Yahh! Jawaban anda salah 😢";
+    res.className = "result wrong";
+    wrongCount++;
+  }
+
+  document.getElementById("score").textContent = `Skor: ${score}`;
+
+  setTimeout(startNextQuestion, 1000);
+}
+
+function startTimer(){
+  updateTimerDisplay();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      document.getElementById("result").textContent="Waktu habis! 😢";
+      wrongCount++;
+      setTimeout(startNextQuestion, 700);
+    }
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const timerEl = document.getElementById("timer");
+  timerEl.textContent = `Waktu: ${timeLeft} detik`;
+  if(timeLeft <= 5) timerEl.classList.add("urgent");
+  else timerEl.classList.remove("urgent");
+}
+
+function endGame(){
+  const res = document.getElementById("result");
+  res.textContent = `Game Selesai! 🎉 
+Skor Akhir: ${score}
+Benar: ${correctCount} | Salah: ${wrongCount}`;
+  res.className = "result correct";
+
+  document.getElementById("emoji").style.display="none";
+  document.getElementById("answer").style.display="none";
+  document.querySelector(".game-btn").style.display="none";
+  document.getElementById("timer").style.display="none";
+  document.getElementById("question-number").style.display="none";
+  document.getElementById("restart-btn").style.display="block";
+}
+
+function restartGame(){
+  score = 0;
+  questionCount = 0;
+  correctCount = 0;
+  wrongCount = 0;
+
+  document.getElementById("emoji").style.display="flex";
+  document.getElementById("answer").style.display="block";
+  document.querySelector(".game-btn").style.display="block";
+  document.getElementById("timer").style.display="block";
+  document.getElementById("question-number").style.display="block";
+  document.getElementById("restart-btn").style.display="none";
+
+  document.getElementById("score").textContent = `Skor: 0`;
+  startNextQuestion();
+}
+</script>
+
+</body>
+</html>
